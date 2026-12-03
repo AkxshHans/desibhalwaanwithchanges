@@ -225,6 +225,47 @@ footer{border-top:1px solid #1a1a1a;background:#0f0f0f;padding:46px clamp(16px,3
   body{font-size:16px}
   .herbs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}.mouse::after{animation:none}}
+
+/* ---- SCROLL FIGHT ARENA ---- */
+#fight-arena{
+  position:fixed;bottom:0;left:0;right:0;
+  height:clamp(180px,28vw,340px);
+  pointer-events:none;z-index:2;
+  overflow:hidden;
+}
+.fighter{
+  position:absolute;bottom:0;
+  width:clamp(160px,24vw,300px);
+  will-change:transform;
+  transition:transform .05s linear;
+}
+.fighter img{
+  height:auto;display:block;
+  filter:contrast(1.08) brightness(.9);
+}
+#f-left{
+  left:0;
+  transform-origin:bottom left;
+}
+#f-right{
+  right:0;left:auto;
+  transform-origin:bottom right;
+}
+/* clash spark */
+#clash-spark{
+  position:absolute;bottom:clamp(60px,10vw,130px);
+  left:50%;transform:translateX(-50%);
+  width:clamp(40px,6vw,80px);height:clamp(40px,6vw,80px);
+  pointer-events:none;opacity:0;transition:opacity .15s;
+}
+#clash-spark.on{opacity:1}
+#clash-spark svg{width:100%;height:100%}
+/* hide on very small screens in landscape to avoid blocking content */
+@media (max-height:420px) and (orientation:landscape){#fight-arena{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .fighter{transition:none}
+  #fight-arena{display:none}
+}
 </style>
 </head>
 <body>
@@ -328,6 +369,27 @@ footer{border-top:1px solid #1a1a1a;background:#0f0f0f;padding:46px clamp(16px,3
     <div class="badge">DESI<br>TREATMENT<small>PURE CARE</small></div>
   </div>
   <a class="scroll-cue" href="#benefits">SCROLL TO ENTER<span class="mouse"></span></a>
+</section>
+
+<!-- VIDEO SECTION -->
+<section class="round full alt" id="video-section" data-r style="padding:0;min-height:auto">
+  <div style="max-width:900px;margin:0 auto;padding:clamp(40px,6vw,80px) var(--gut)">
+    <p class="eyebrow rv" style="text-align:center">Watch — Live Action</p>
+    <h2 class="rv" style="text-align:center;margin-bottom:clamp(24px,3vw,40px)">Real pahlwan.<br>Real malish.</h2>
+    <div class="rv" style="position:relative;width:100%;max-width:420px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid #2e2e2e;box-shadow:0 0 60px rgba(201,101,32,.18)">
+      <div style="position:relative;padding-bottom:177.78%;height:0;overflow:hidden">
+        <iframe
+          src="https://www.youtube.com/embed/DooWUTumCWM?autoplay=1&mute=1&loop=1&playlist=DooWUTumCWM&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1"
+          style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowfullscreen
+          loading="lazy"
+          title="Desi Pahlwan Malish — Real action video">
+        </iframe>
+      </div>
+    </div>
+    <p class="rv" style="text-align:center;color:var(--meta);font-size:14px;margin-top:16px;letter-spacing:.12em">Traditional Desi Malish — full strength · Ayurvedic herbs · 100 minutes</p>
+  </div>
 </section>
 
 <!-- ROUND 01 — BENEFITS -->
@@ -619,7 +681,28 @@ footer{border-top:1px solid #1a1a1a;background:#0f0f0f;padding:46px clamp(16px,3
   <p class="legal">© <span id="yr">2026</span> Desi Pahlwan Malish · Traditional full body malish — feet to head · 50+ Ayurvedic herbs · Home service DMV</p>
 </footer>
 
-<div class="callbar"><a class="btn solid" href="tel:+15716192214"><i>+</i> Call 571-619-2214</a><a class="btn" href="sms:+15716192214">Text</a></div>
+<div class="callbar" id="callbar"><a class="btn solid" href="tel:+15716192214"><i>+</i> Call 571-619-2214</a><a class="btn" href="sms:+15716192214">Text</a></div>
+
+<!-- SCROLL FIGHT ARENA -->
+<div id="fight-arena" aria-hidden="true">
+  <div class="fighter" id="f-left">
+    <canvas id="canvas-left"></canvas>
+  </div>
+  <div class="fighter" id="f-right">
+    <canvas id="canvas-right"></canvas>
+  </div>
+  <div id="clash-spark">
+    <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#ff5f00" stroke-width="2.5" stroke-linecap="round" fill="none">
+        <line x1="40" y1="40" x2="40" y2="10"/><line x1="40" y1="40" x2="40" y2="70"/>
+        <line x1="40" y1="40" x2="10" y2="40"/><line x1="40" y1="40" x2="70" y2="40"/>
+        <line x1="40" y1="40" x2="18" y2="18"/><line x1="40" y1="40" x2="62" y2="62"/>
+        <line x1="40" y1="40" x2="62" y2="18"/><line x1="40" y1="40" x2="18" y2="62"/>
+      </g>
+      <circle cx="40" cy="40" r="6" fill="#ff5f00" opacity=".8"/>
+    </svg>
+  </div>
+</div>
 
 <script>
 {
@@ -863,6 +946,111 @@ const draw=()=>{cx.clearRect(0,0,W,H);for(const p of P){
   if(!reduce)requestAnimationFrame(draw)};
 addEventListener('resize',()=>{size();if(reduce)draw()});
 size();draw();
+
+// ---- SCROLL FIGHT SYSTEM ----
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const arena=document.getElementById('fight-arena');
+  const fL=document.getElementById('f-left');
+  const fR=document.getElementById('f-right');
+  const spark=document.getElementById('clash-spark');
+  const callbar=document.getElementById('callbar');
+  const cL=document.getElementById('canvas-left');
+  const cR=document.getElementById('canvas-right');
+  if(!fL||!fR||!cL||!cR)return;
+
+  // Load image, strip white bg on canvas, split into left/right halves
+  const img=new Image();
+  img.crossOrigin='anonymous';
+  img.src='img-kabaddi.png';
+  img.onerror=function(){
+    // Fallback: use <img> tags directly if canvas fails
+    cL.style.display='none'; cR.style.display='none';
+    const il=document.createElement('img');
+    il.src='img-kabaddi.png'; il.style.cssText='width:200%;max-width:none;position:absolute;bottom:0;left:0;object-fit:contain;object-position:left bottom;';
+    fL.appendChild(il);
+    const ir=document.createElement('img');
+    ir.src='img-kabaddi.png'; ir.style.cssText='width:200%;max-width:none;position:absolute;bottom:0;right:0;object-fit:contain;object-position:right bottom;transform:scaleX(-1);';
+    fR.appendChild(ir);
+    startFight();
+  };
+  img.onload=function(){
+    const iW=img.naturalWidth, iH=img.naturalHeight;
+    // Temp canvas: full image, remove white pixels
+    const tmp=document.createElement('canvas');
+    tmp.width=iW; tmp.height=iH;
+    const tx=tmp.getContext('2d');
+    try{
+      tx.drawImage(img,0,0);
+      const id=tx.getImageData(0,0,iW,iH), d=id.data;
+      for(let i=0;i<d.length;i+=4){
+        const r=d[i],g=d[i+1],b=d[i+2];
+        // Only remove near-white — keep all skin/dark tones
+        if(r>230&&g>230&&b>230){
+          const brightness=(r+g+b)/3;
+          d[i+3]=brightness>245?0:Math.round(255*((255-brightness)/25));
+        }
+      }
+      tx.putImageData(id,0,0);
+    }catch(e){
+      // CORS/security error — draw image as-is
+      tx.drawImage(img,0,0);
+    }
+
+    const half=Math.floor(iW/2);
+
+    // Left canvas: left half of stripped image (orange fighter)
+    cL.width=half; cL.height=iH;
+    cL.style.width='100%'; cL.style.height='auto';
+    cL.getContext('2d').drawImage(tmp,0,0,half,iH,0,0,half,iH);
+
+    // Right canvas: right half, flipped horizontally so he faces LEFT
+    cR.width=half; cR.height=iH;
+    cR.style.width='100%'; cR.style.height='auto';
+    const rx=cR.getContext('2d');
+    rx.save(); rx.scale(-1,1);
+    rx.drawImage(tmp,half,0,half,iH,-half,0,half,iH);
+    rx.restore();
+
+    startFight();
+  };
+
+  function startFight(){
+    let ticking=false;
+    function cbH(){return window.innerWidth<=1180?(callbar?callbar.offsetHeight:0):0;}
+
+    function update(){
+      ticking=false;
+      const docH=document.documentElement.scrollHeight-window.innerHeight;
+      if(docH<=0)return;
+      const p=Math.min(1,Math.max(0,window.scrollY/docH));
+      const vw=window.innerWidth;
+      const fw=fL.offsetWidth||180;
+
+      // Fighters meet at center over first 60% of scroll, then stay
+      const ap=Math.min(1,p/0.6);
+      const e=1-Math.pow(1-ap,3); // ease-out cubic
+
+      // Left: from -fw (off screen left) to (vw/2 - fw)
+      const lx=-fw+(vw/2-fw+fw)*e;         // = -fw + (vw/2)*e
+      // Right: from vw (off screen right) to vw/2  (right:0 based, so offset from right)
+      const rx_off=vw-(vw/2*e);            // how far from right edge
+
+      // Clash bounce
+      const crashed=ap>=0.99;
+      const bv=crashed?Math.sin((p-0.6)*140)*2.5*(1-Math.min(1,(p-0.6)*6)):0;
+
+      arena.style.bottom=cbH()+'px';
+      fL.style.transform=`translateX(${lx+bv}px)`;
+      fR.style.transform=`translateX(${rx_off-bv}px)`;
+      spark.classList.toggle('on',crashed);
+    }
+
+    window.addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(update);ticking=true;}},{passive:true});
+    window.addEventListener('resize',update,{passive:true});
+    update();
+  }
+})();
 }
 </script>
 </body>
